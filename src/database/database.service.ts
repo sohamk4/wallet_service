@@ -20,6 +20,25 @@ CREATE TABLE IF NOT EXISTS transactions(
  to_account_id INTEGER NOT NULL REFERENCES user_accounts(id), amount INTEGER NOT NULL CHECK(amount > 0),
  status TEXT NOT NULL CHECK(status IN ('SUCCESS')), created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS issued_idempotency_keys (
+  key          TEXT PRIMARY KEY,
+  user_id      INTEGER NOT NULL REFERENCES users(id),
+  created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at   TEXT NOT NULL,
+  used_at      TEXT,                    -- NULL until consumed by a deposit/transfer
+  used_tx_id   INTEGER REFERENCES transactions(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_iik_user
+  ON issued_idempotency_keys(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_iik_expires_at
+  ON issued_idempotency_keys(expires_at);
+
+CREATE INDEX IF NOT EXISTS idx_iik_user_unused
+  ON issued_idempotency_keys(user_id, expires_at)
+  WHERE used_at IS NULL;
+
 CREATE INDEX IF NOT EXISTS idx_transactions_from_created ON transactions(from_account_id, created_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_transactions_to_created ON transactions(to_account_id, created_at DESC, id DESC);
 INSERT OR IGNORE INTO schema_migrations(version) VALUES (1);

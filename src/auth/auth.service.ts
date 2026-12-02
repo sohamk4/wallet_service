@@ -6,6 +6,11 @@ import { DatabaseService } from '../database/database.service';
 @Injectable()
 export class AuthService {
   constructor(private readonly database: DatabaseService, private readonly jwt: JwtService) {}
+  listUsers() {
+    return this.database.db
+      .prepare('SELECT id, name, email, created_at AS createdAt FROM users ORDER BY id')
+      .all();
+  }
   register(name: string, email: string, password: string) {
     const hash = bcrypt.hashSync(password, 12);
     try {

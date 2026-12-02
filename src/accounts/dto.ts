@@ -31,3 +31,23 @@ export interface TransactionDto {
   createdAt: string;
   replayed: boolean;
 }
+
+export class IdempotencyKeyDto {
+  @ApiProperty({
+    example: '550e8400-e29b-41d4-a716-446655440000',
+    description: 'Send this value as the Idempotency-Key header on the mutating request.',
+  })
+  idempotencyKey!: string;
+
+  @ApiProperty({
+    example: '2026-12-02T11:30:00.000Z',
+    description: 'Server-side issue time. The key is valid for the TTL documented in the API.',
+  })
+  issuedAt!: string;
+
+  @ApiProperty({
+    example: 86400,
+    description: 'Seconds until the key expires and is purged from the store.',
+  })
+  expiresInSeconds!: number;
+}

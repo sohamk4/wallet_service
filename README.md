@@ -41,6 +41,8 @@ All routes below except health, register, and login require a Bearer JWT.
 | --- | --- | --- |
 | POST | `/api/auth/register` | Create user and wallet |
 | POST | `/api/auth/login` | Issue JWT |
+| POST | `/api/auth/users` | List All User |
+| POST | `/api/idempotency-keys` | Generate Idempotency Key |
 | POST | `/api/accounts/:accountId/deposit` | Deposit `{ "amount": 10000 }` paise |
 | POST | `/api/transfers` | Transfer `{ "fromAccountId": 1, "toAccountId": 2, "amount": 5000 }` |
 | GET | `/api/accounts/:accountId/balance` | Read paise and formatted rupees |
@@ -50,7 +52,7 @@ All routes below except health, register, and login require a Bearer JWT.
 
 ⚠️ Important: The request includes an ID on purpose, to demonstrate that authentication is working.
 
-Deposit and transfer require a unique `Idempotency-Key` example of key `550e8400-e29b-41d4-a716-446655440004` header. A same-key/same-payload retry returns the original transaction without moving money again. Reusing the key for a different operation returns HTTP 409. Keys are global across accounts. Transfers appear in the histories of both source and destination accounts. Other common statuses: 400 invalid input, 401 invalid/missing JWT, 403 account ownership violation, 404 missing account, 409 insufficient funds or idempotency conflict. Error responses use Nest's consistent `{statusCode,message,error}` format and do not reveal database internals.
+Deposit and transfer require a unique `Idempotency-Key` header generate it using `api/idempotency-keys` for each transaction. A same-key/same-payload retry returns the original transaction without moving money again. Reusing the key for a different operation returns HTTP 409. Keys are global across accounts. Transfers appear in the histories of both source and destination accounts. Other common statuses: 400 invalid input, 401 invalid/missing JWT, 403 account ownership violation, 404 missing account, 409 insufficient funds or idempotency conflict. Error responses use Nest's consistent `{statusCode,message,error}` format and do not reveal database internals.
 
 
 ## Integrity and concurrency
