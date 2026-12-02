@@ -8,7 +8,7 @@ Node.js(node v24.18.0), TypeScript strict mode, NestJS, SQLite (`better-sqlite3`
 
 ## Setup
 
-1. Install Node.js 20 or newer.
+1. Install Node.js v24 or newer.
 2. Run `npm install`.
 3. Copy `.env.example` to `.env` and set a long random `JWT_SECRET` example `5iE662dBz1nn47ZA6c2xXFFgR32NqGYFJO5mPMKAadRTMjkmJR960JU21KBO1drr`.
 4. Run `npm run db:init` to create the configured data directory/database. The app also initializes it on startup.
